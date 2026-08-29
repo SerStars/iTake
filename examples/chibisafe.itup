@@ -1,0 +1,18 @@
+{
+  "name" : "Chibisafe",
+  "request" : {
+    "url" : "https://your-chibisafe-instance.com/api/upload",
+    "method": "POST",
+    "headers" : {
+      "x-api-key" : "YOUR_CHIBISAFE_API_KEY"
+    },
+  },
+  "body" : {
+    "type" : "multipart"
+    "fileField" : "file",
+    "fields": {}
+  },
+  "response" : {
+    "linkPath" : "url"
+  }
+}
