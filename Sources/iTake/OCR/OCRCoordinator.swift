@@ -18,13 +18,15 @@ final class OCRCoordinator: ObservableObject {
         }
 
         let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "iTake-ocr-\(UUID().uuidString).png")
+            "iTake-ocr-\(UUID().uuidString).png"
+        )
 
         Task {
             do {
                 guard
                     let savedURL = try await ScreenCaptureService.capture(
-                        .interactiveArea, to: tempURL)
+                        .interactiveArea, to: tempURL
+                    )
                 else {
                     return  // user cancelled the selection
                 }
@@ -48,11 +50,13 @@ final class OCRCoordinator: ObservableObject {
                     OCRTranslationWindowController.shared.show(sourceText: text)
                 } else {
                     StatusOverlayController.shared.show(
-                        title: "Text Copied", systemImage: "checkmark.circle.fill")
+                        title: "Text Copied", systemImage: "checkmark.circle.fill"
+                    )
                 }
             } catch OCRServiceError.noTextFound {
                 StatusOverlayController.shared.show(
-                    title: "No Text Found", systemImage: "xmark.circle")
+                    title: "No Text Found", systemImage: "xmark.circle"
+                )
             } catch {
                 DebugLog.log("OCR capture failed: \(error)")
             }

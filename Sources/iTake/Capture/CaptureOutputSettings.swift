@@ -6,7 +6,9 @@ enum CaptureOutputSettings {
 
     static var saveToDisk: Bool {
         get {
-            if UserDefaults.standard.object(forKey: saveToDiskKey) == nil { return true }
+            if UserDefaults.standard.object(forKey: saveToDiskKey) == nil {
+                return true
+            }
             return UserDefaults.standard.bool(forKey: saveToDiskKey)
         }
         set { UserDefaults.standard.set(newValue, forKey: saveToDiskKey) }
@@ -21,7 +23,8 @@ enum CaptureOutputSettings {
         }
         set {
             try? FileManager.default.createDirectory(
-                at: newValue, withIntermediateDirectories: true)
+                at: newValue, withIntermediateDirectories: true
+            )
             UserDefaults.standard.set(newValue.path, forKey: saveDirectoryKey)
         }
     }
@@ -35,14 +38,17 @@ enum CaptureOutputSettings {
     private static let defaultDirectory: URL = {
         let dir: URL
         if let customPath = UserDefaults(suiteName: "com.apple.screencapture")?.string(
-            forKey: "location"),
+            forKey: "location"
+        ),
             !customPath.isEmpty
         {
             dir = URL(
-                fileURLWithPath: (customPath as NSString).expandingTildeInPath, isDirectory: true)
+                fileURLWithPath: (customPath as NSString).expandingTildeInPath, isDirectory: true
+            )
         } else {
             dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
-                "Desktop", isDirectory: true)
+                "Desktop", isDirectory: true
+            )
         }
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         return dir

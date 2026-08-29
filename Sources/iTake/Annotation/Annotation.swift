@@ -22,6 +22,7 @@ struct Annotation: Identifiable {
     var shape: Shape
     var color: Color
     var lineWidth: CGFloat
+    var isFilled: Bool = false
 }
 
 extension Annotation {
@@ -57,7 +58,8 @@ extension Annotation {
         case .arrow(let start, let end), .line(let start, let end):
             return CGRect(
                 x: min(start.x, end.x), y: min(start.y, end.y),
-                width: abs(end.x - start.x), height: abs(end.y - start.y))
+                width: abs(end.x - start.x), height: abs(end.y - start.y)
+            )
         case .rectangle(let rect), .ellipse(let rect), .triangle(let rect), .star(let rect),
             .roundedRectangle(let rect), .speechBubble(let rect):
             return rect
@@ -69,15 +71,18 @@ extension Annotation {
         case .text(let position, let string):
             let fontSize = Annotation.textFontSize(for: lineWidth)
             let size = (string as NSString).size(
-                withAttributes: [.font: NSFont.systemFont(ofSize: fontSize, weight: .semibold)])
+                withAttributes: [.font: NSFont.systemFont(ofSize: fontSize, weight: .semibold)]
+            )
             return CGRect(
                 x: position.x, y: position.y, width: max(size.width, 10),
-                height: max(size.height, 10))
+                height: max(size.height, 10)
+            )
         case .step(let position, _):
             let diameter = Annotation.stepDiameter(for: lineWidth)
             return CGRect(
                 x: position.x - diameter / 2, y: position.y - diameter / 2, width: diameter,
-                height: diameter)
+                height: diameter
+            )
         }
     }
 }
@@ -142,7 +147,8 @@ extension Annotation {
     static func speechBubbleBodyRect(for rect: CGRect) -> CGRect {
         let tailHeight = rect.height * 0.22
         return CGRect(
-            x: rect.minX, y: rect.minY, width: rect.width, height: rect.height - tailHeight)
+            x: rect.minX, y: rect.minY, width: rect.width, height: rect.height - tailHeight
+        )
     }
 
     static func speechBubbleTailPoints(in rect: CGRect) -> [CGPoint] {

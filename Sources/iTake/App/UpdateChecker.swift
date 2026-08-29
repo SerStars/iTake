@@ -22,13 +22,16 @@ enum UpdateChecker {
         guard let (owner, repo) = repoComponents() else { return .failed }
         guard
             let apiURL = URL(
-                string: "https://api.github.com/repos/\(owner)/\(repo)/releases/latest")
+                string: "https://api.github.com/repos/\(owner)/\(repo)/releases/latest"
+            )
         else { return .failed }
 
         do {
             let (data, response) = try await URLSession.shared.data(from: apiURL)
             guard let httpResponse = response as? HTTPURLResponse else { return .failed }
-            if httpResponse.statusCode == 404 { return .noReleasesYet }
+            if httpResponse.statusCode == 404 {
+                return .noReleasesYet
+            }
             guard httpResponse.statusCode == 200 else { return .failed }
 
             let release = try JSONDecoder().decode(GitHubRelease.self, from: data)
@@ -60,7 +63,9 @@ enum UpdateChecker {
         for i in 0..<max(aParts.count, bParts.count) {
             let x = i < aParts.count ? aParts[i] : 0
             let y = i < bParts.count ? bParts[i] : 0
-            if x != y { return x > y }
+            if x != y {
+                return x > y
+            }
         }
         return false
     }

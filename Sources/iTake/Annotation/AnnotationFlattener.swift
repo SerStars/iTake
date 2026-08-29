@@ -27,7 +27,7 @@ enum AnnotationFlattener {
         CGRect(x: rect.minX, y: imageHeight - rect.maxY, width: rect.width, height: rect.height)
     }
 
-    private static func strokeClosedPath(
+    private static func addClosedPath(
         _ points: [CGPoint], in context: CGContext, imageHeight: CGFloat
     ) {
         guard let first = points.first else { return }
@@ -36,7 +36,13 @@ enum AnnotationFlattener {
             context.addLine(to: flip(point, imageHeight: imageHeight))
         }
         context.closePath()
-        context.strokePath()
+    }
+
+    private static func fillOrStrokeClosedPath(
+        _ points: [CGPoint], in context: CGContext, imageHeight: CGFloat, isFilled: Bool
+    ) {
+        addClosedPath(points, in: context, imageHeight: imageHeight)
+        context.drawPath(using: isFilled ? .fill : .stroke)
     }
 
     private static func draw(
@@ -65,12 +71,16 @@ enum AnnotationFlattener {
             context.addLine(
                 to: CGPoint(
                     x: p2.x - headLength * cos(angle - headAngle),
-                    y: p2.y - headLength * sin(angle - headAngle)))
+                    y: p2.y - headLength * sin(angle - headAngle)
+                )
+            )
             context.move(to: p2)
             context.addLine(
                 to: CGPoint(
                     x: p2.x - headLength * cos(angle + headAngle),
-                    y: p2.y - headLength * sin(angle + headAngle)))
+                    y: p2.y - headLength * sin(angle + headAngle)
+                )
+            )
             context.strokePath()
 
         case .line(let start, let end):
@@ -79,24 +89,40 @@ enum AnnotationFlattener {
             context.strokePath()
 
         case .rectangle(let rect):
-            context.stroke(flip(rect, imageHeight: h), width: annotation.lineWidth)
+            if annotation.isFilled {
+                context.fill(flip(rect, imageHeight: h))
+            } else {
+                context.stroke(flip(rect, imageHeight: h), width: annotation.lineWidth)
+            }
 
         case .ellipse(let rect):
-            context.strokeEllipse(in: flip(rect, imageHeight: h))
+            if annotation.isFilled {
+                context.fillEllipse(in: flip(rect, imageHeight: h))
+            } else {
+                context.strokeEllipse(in: flip(rect, imageHeight: h))
+            }
 
         case .triangle(let rect):
-            strokeClosedPath(Annotation.trianglePoints(in: rect), in: context, imageHeight: h)
+            fillOrStrokeClosedPath(
+                Annotation.trianglePoints(in: rect), in: context, imageHeight: h,
+                isFilled: annotation.isFilled
+            )
 
         case .star(let rect):
-            strokeClosedPath(Annotation.starPoints(in: rect), in: context, imageHeight: h)
+            fillOrStrokeClosedPath(
+                Annotation.starPoints(in: rect), in: context, imageHeight: h,
+                isFilled: annotation.isFilled
+            )
 
         case .roundedRectangle(let rect):
             let cornerRadius = Annotation.roundedRectCornerRadius(for: rect)
             context.addPath(
                 CGPath(
                     roundedRect: flip(rect, imageHeight: h), cornerWidth: cornerRadius,
-                    cornerHeight: cornerRadius, transform: nil))
-            context.strokePath()
+                    cornerHeight: cornerRadius, transform: nil
+                )
+            )
+            context.drawPath(using: annotation.isFilled ? .fill : .stroke)
 
         case .speechBubble(let rect):
             let bodyRect = Annotation.speechBubbleBodyRect(for: rect)
@@ -104,10 +130,14 @@ enum AnnotationFlattener {
             context.addPath(
                 CGPath(
                     roundedRect: flip(bodyRect, imageHeight: h), cornerWidth: cornerRadius,
-                    cornerHeight: cornerRadius, transform: nil))
-            context.strokePath()
-            strokeClosedPath(
-                Annotation.speechBubbleTailPoints(in: rect), in: context, imageHeight: h)
+                    cornerHeight: cornerRadius, transform: nil
+                )
+            )
+            context.drawPath(using: annotation.isFilled ? .fill : .stroke)
+            fillOrStrokeClosedPath(
+                Annotation.speechBubbleTailPoints(in: rect), in: context, imageHeight: h,
+                isFilled: annotation.isFilled
+            )
 
         case .freehand(let points):
             guard points.count > 1 else { return }
@@ -126,7 +156,8 @@ enum AnnotationFlattener {
             let attributed = NSAttributedString(string: string, attributes: attributes)
             NSGraphicsContext.saveGraphicsState()
             attributed.draw(
-                at: CGPoint(x: position.x, y: h - position.y - attributed.size().height))
+                at: CGPoint(x: position.x, y: h - position.y - attributed.size().height)
+            )
             NSGraphicsContext.restoreGraphicsState()
 
         case .step(let position, let number):
@@ -134,7 +165,8 @@ enum AnnotationFlattener {
             let center = flip(position, imageHeight: h)
             let circleRect = CGRect(
                 x: center.x - diameter / 2, y: center.y - diameter / 2, width: diameter,
-                height: diameter)
+                height: diameter
+            )
             context.fillEllipse(in: circleRect)
 
             let numberAttributes: [NSAttributedString.Key: Any] = [
@@ -145,7 +177,8 @@ enum AnnotationFlattener {
             let textSize = numberString.size()
             NSGraphicsContext.saveGraphicsState()
             numberString.draw(
-                at: CGPoint(x: center.x - textSize.width / 2, y: center.y - textSize.height / 2))
+                at: CGPoint(x: center.x - textSize.width / 2, y: center.y - textSize.height / 2)
+            )
             NSGraphicsContext.restoreGraphicsState()
 
         case .highlighter(let points):
@@ -163,10 +196,12 @@ enum AnnotationFlattener {
             guard points.count > 1 else { return }
             let padding = Annotation.brushLineWidth(for: annotation.lineWidth) / 2
             let modelRect = Annotation.enclosingRect(of: points).insetBy(
-                dx: -padding, dy: -padding)
+                dx: -padding, dy: -padding
+            )
             guard
                 let blurred = AnnotationImageEffects.blurredImage(
-                    from: sourceImage, rect: modelRect)
+                    from: sourceImage, rect: modelRect
+                )
             else { return }
 
             context.saveGState()

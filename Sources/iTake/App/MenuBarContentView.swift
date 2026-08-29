@@ -84,7 +84,7 @@ struct MenuBarContentView: View {
         Button {
             UploaderFileActions.presentUploadFilePanel()
         } label: {
-            Label("Upload File...", systemImage: "square.and.arrow.up")
+            Label("Upload Files...", systemImage: "square.and.arrow.up")
         }
 
         Menu {

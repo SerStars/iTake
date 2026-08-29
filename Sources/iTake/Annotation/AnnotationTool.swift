@@ -16,7 +16,9 @@ enum AnnotationTool: String, CaseIterable, Identifiable {
     case highlighter
     case blur
 
-    var id: String { rawValue }
+    var id: String {
+        rawValue
+    }
 
     var label: String {
         switch self {
@@ -54,5 +56,21 @@ enum AnnotationTool: String, CaseIterable, Identifiable {
         case .highlighter: return "highlighter"
         case .blur: return "eye.slash"
         }
+    }
+
+    var filledSystemImage: String? {
+        switch self {
+        case .rectangle: return "rectangle.fill"
+        case .ellipse: return "circle.fill"
+        case .triangle: return "triangle.fill"
+        case .star: return "star.fill"
+        case .roundedRectangle: return "app.fill"
+        case .speechBubble: return "bubble.left.fill"
+        default: return nil
+        }
+    }
+
+    var supportsFill: Bool {
+        filledSystemImage != nil
     }
 }

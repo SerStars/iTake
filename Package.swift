@@ -4,15 +4,15 @@ import PackageDescription
 let package = Package(
     name: "iTake",
     platforms: [
-        .macOS(.v15)
+        .macOS(.v15),
     ],
     targets: [
         .executableTarget(
             name: "iTake",
             path: "Sources/iTake",
             resources: [
-                .copy("Resources/languages.json")
+                .copy("Resources/languages.json"),
             ]
-        )
+        ),
     ]
 )

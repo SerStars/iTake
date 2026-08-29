@@ -35,7 +35,8 @@ enum UploaderFileActions {
             let destination = UploadDestination.fromExternalFile(file)
             UploadDestinationStore.shared.add(destination)
             StatusOverlayController.shared.show(
-                title: "Imported \"\(destination.name)\"", systemImage: "checkmark.circle.fill")
+                title: "Imported \"\(destination.name)\"", systemImage: "checkmark.circle.fill"
+            )
         } catch {
             DebugLog.log("uploader import failed: \(error)")
             StatusOverlayController.shared.show(title: "Import Failed", systemImage: "xmark.circle")
@@ -58,7 +59,8 @@ enum UploaderFileActions {
         do {
             try data.write(to: url)
             StatusOverlayController.shared.show(
-                title: "Exported \"\(destination.name)\"", systemImage: "checkmark.circle.fill")
+                title: "Exported \"\(destination.name)\"", systemImage: "checkmark.circle.fill"
+            )
         } catch {
             DebugLog.log("uploader export failed: \(error)")
             StatusOverlayController.shared.show(title: "Export Failed", systemImage: "xmark.circle")
@@ -68,17 +70,18 @@ enum UploaderFileActions {
     static func presentUploadFilePanel() {
         guard UploadDestinationStore.shared.active != nil else {
             StatusOverlayController.shared.show(
-                title: "No Uploader Selected", systemImage: "xmark.circle")
+                title: "No Uploader Selected", systemImage: "xmark.circle"
+            )
             return
         }
 
         let panel = NSOpenPanel()
         panel.title = "Upload File"
-        panel.allowsMultipleSelection = false
+        panel.allowsMultipleSelection = true
         panel.canChooseDirectories = false
 
-        guard panel.runModal() == .OK, let url = panel.url else { return }
-        UploadCoordinator.shared.uploadFile(at: url)
+        guard panel.runModal() == .OK, !panel.urls.isEmpty else { return }
+        UploadCoordinator.shared.uploadFiles(at: panel.urls)
     }
 
     private static func itupTypes() -> [UTType] {

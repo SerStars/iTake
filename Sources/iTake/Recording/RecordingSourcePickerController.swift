@@ -11,7 +11,8 @@ final class RecordingSourcePickerController {
         Task {
             do {
                 let content = try await SCShareableContent.excludingDesktopWindows(
-                    true, onScreenWindowsOnly: false)
+                    true, onScreenWindowsOnly: false
+                )
                 let sources = Self.buildSources(from: content)
                 guard !sources.isEmpty else {
                     DebugLog.log("no recordable displays or windows found")
@@ -20,7 +21,8 @@ final class RecordingSourcePickerController {
                 }
                 self.show(
                     sources: sources, displays: content.displays, onSelect: onSelect,
-                    onCancel: onCancel)
+                    onCancel: onCancel
+                )
             } catch {
                 DebugLog.log("failed to load recording sources: \(error)")
                 onCancel()
@@ -39,7 +41,8 @@ final class RecordingSourcePickerController {
                     title: content.displays.count > 1 ? "Display \(index + 1)" : "Entire Screen",
                     subtitle: "\(display.width) × \(display.height)",
                     icon: nil
-                ))
+                )
+            )
         }
 
         let ownBundleID = Bundle.main.bundleIdentifier
@@ -57,7 +60,8 @@ final class RecordingSourcePickerController {
                     title: title,
                     subtitle: app.applicationName,
                     icon: icon
-                ))
+                )
+            )
         }
 
         return sources
@@ -99,7 +103,8 @@ final class RecordingSourcePickerController {
                             title: "Region",
                             subtitle: "\(Int(rect.width)) × \(Int(rect.height))",
                             icon: nil
-                        ))
+                        )
+                    )
                 }
             },
             onCancel: { [weak self] in

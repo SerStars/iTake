@@ -8,7 +8,7 @@ struct AnnotationTextEditor: NSViewRepresentable {
     var onCommit: () -> Void
     var onCancel: () -> Void
 
-    func makeNSView(context: Context) -> AnnotationTextEditingView {
+    func makeNSView(context _: Context) -> AnnotationTextEditingView {
         let view = AnnotationTextEditingView()
         view.text = text
         view.font = font
@@ -22,7 +22,7 @@ struct AnnotationTextEditor: NSViewRepresentable {
         return view
     }
 
-    func updateNSView(_ nsView: AnnotationTextEditingView, context: Context) {
+    func updateNSView(_ nsView: AnnotationTextEditingView, context _: Context) {
         nsView.text = text
         nsView.font = font
         nsView.textColor = color
@@ -64,13 +64,17 @@ final class AnnotationTextEditingView: NSView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
     var text: String {
         get { textView.string }
-        set { if textView.string != newValue { textView.string = newValue } }
+        set {
+            if textView.string != newValue {
+                textView.string = newValue
+            }
+        }
     }
 
     var font: NSFont? {
@@ -79,7 +83,8 @@ final class AnnotationTextEditingView: NSView {
             textView.font = newValue
             if let newValue, let textStorage = textView.textStorage, textStorage.length > 0 {
                 textStorage.addAttribute(
-                    .font, value: newValue, range: NSRange(location: 0, length: textStorage.length))
+                    .font, value: newValue, range: NSRange(location: 0, length: textStorage.length)
+                )
             }
         }
     }
@@ -91,14 +96,15 @@ final class AnnotationTextEditingView: NSView {
             if let newValue, let textStorage = textView.textStorage, textStorage.length > 0 {
                 textStorage.addAttribute(
                     .foregroundColor, value: newValue,
-                    range: NSRange(location: 0, length: textStorage.length))
+                    range: NSRange(location: 0, length: textStorage.length)
+                )
             }
         }
     }
 }
 
 extension AnnotationTextEditingView: NSTextViewDelegate {
-    func textDidChange(_ notification: Notification) {
+    func textDidChange(_: Notification) {
         onTextChange?(textView.string)
     }
 }

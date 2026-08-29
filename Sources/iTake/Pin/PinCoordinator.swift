@@ -24,13 +24,15 @@ final class PinCoordinator: ObservableObject {
         }
 
         let tempURL = FileManager.default.temporaryDirectory.appendingPathComponent(
-            "iTake-pin-\(UUID().uuidString).png")
+            "iTake-pin-\(UUID().uuidString).png"
+        )
 
         Task {
             do {
                 guard
                     let savedURL = try await ScreenCaptureService.capture(
-                        .interactiveArea, to: tempURL)
+                        .interactiveArea, to: tempURL
+                    )
                 else {
                     return  // user cancelled the selection
                 }
@@ -61,7 +63,8 @@ final class PinCoordinator: ObservableObject {
         )
         controllers[id] = controller
         pins.append(
-            PinnedCapture(id: id, createdAt: Date(), thumbnail: Self.thumbnail(from: image)))
+            PinnedCapture(id: id, createdAt: Date(), thumbnail: Self.thumbnail(from: image))
+        )
         controller.show()
     }
 
@@ -82,7 +85,9 @@ final class PinCoordinator: ObservableObject {
     }
 
     func closeAll() {
-        for id in pins.map(\.id) { unpin(id: id) }
+        for id in pins.map(\.id) {
+            unpin(id: id)
+        }
     }
 
     func bringToFront(id: UUID) {

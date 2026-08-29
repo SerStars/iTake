@@ -23,7 +23,8 @@ enum UploaderService {
         request.httpMethod = destination.httpMethod
 
         let headers = KeychainHelper.headers(
-            destinationID: destination.id, expectedKeys: destination.headerKeys)
+            destinationID: destination.id, expectedKeys: destination.headerKeys
+        )
         for key in destination.headerKeys {
             if let value = headers[key] {
                 request.setValue(value, forHTTPHeaderField: key)
@@ -38,7 +39,8 @@ enum UploaderService {
         case .multipart:
             let boundary = "iTake-\(UUID().uuidString)"
             request.setValue(
-                "multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type")
+                "multipart/form-data; boundary=\(boundary)", forHTTPHeaderField: "Content-Type"
+            )
 
             var multipart = Data()
             for (key, value) in destination.formData {
@@ -62,18 +64,21 @@ enum UploaderService {
 
         let delegate = UploadProgressDelegate(onProgress: onProgress)
         let (data, response) = try await URLSession.shared.upload(
-            for: request, from: body, delegate: delegate)
+            for: request, from: body, delegate: delegate
+        )
 
         guard let httpResponse = response as? HTTPURLResponse,
-            (200..<300).contains(httpResponse.statusCode)
+              (200 ..< 300).contains(httpResponse.statusCode)
         else {
             throw UploaderError.invalidResponse(
-                statusCode: (response as? HTTPURLResponse)?.statusCode ?? -1)
+                statusCode: (response as? HTTPURLResponse)?.statusCode ?? -1
+            )
         }
 
         let jsonObject: Any = (try? JSONSerialization.jsonObject(with: data)) ?? [String: Any]()
         let resolvedFileURL = ResponseLinkResolver.resolve(
-            path: destination.responseLinkPath, against: jsonObject)
+            path: destination.responseLinkPath, against: jsonObject
+        )
 
         return UploadResult(fileURL: resolvedFileURL.flatMap { URL(string: $0) })
     }
@@ -87,7 +92,7 @@ private final class UploadProgressDelegate: NSObject, URLSessionTaskDelegate {
     }
 
     func urlSession(
-        _ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64,
+        _: URLSession, task _: URLSessionTask, didSendBodyData _: Int64,
         totalBytesSent: Int64, totalBytesExpectedToSend: Int64
     ) {
         guard totalBytesExpectedToSend > 0 else { return }
@@ -95,8 +100,10 @@ private final class UploadProgressDelegate: NSObject, URLSessionTaskDelegate {
     }
 }
 
-extension String {
-    fileprivate var utf8Data: Data { Data(utf8) }
+private extension String {
+    var utf8Data: Data {
+        Data(utf8)
+    }
 }
 
 enum MimeType {

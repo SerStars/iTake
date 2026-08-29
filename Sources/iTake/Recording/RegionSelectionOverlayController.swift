@@ -2,8 +2,13 @@ import AppKit
 import ScreenCaptureKit
 
 private final class KeyableBorderlessWindow: NSWindow {
-    override var canBecomeKey: Bool { true }
-    override var canBecomeMain: Bool { true }
+    override var canBecomeKey: Bool {
+        true
+    }
+
+    override var canBecomeMain: Bool {
+        true
+    }
 }
 
 @MainActor
@@ -32,7 +37,8 @@ final class RegionSelectionOverlayController {
             window.isReleasedWhenClosed = false
 
             let view = RegionSelectionOverlayView(
-                frame: NSRect(origin: .zero, size: screen.frame.size))
+                frame: NSRect(origin: .zero, size: screen.frame.size)
+            )
             view.onComplete = { [weak self] cocoaRect in
                 self?.finish(screen: screen, cocoaRect: cocoaRect)
             }
@@ -75,7 +81,8 @@ final class RegionSelectionOverlayController {
         // is top-left-origin (y down), local to the display flip before handing it off.
         let flippedY = screen.frame.height - cocoaRect.origin.y - cocoaRect.height
         let sourceRect = CGRect(
-            x: cocoaRect.origin.x, y: flippedY, width: cocoaRect.width, height: cocoaRect.height)
+            x: cocoaRect.origin.x, y: flippedY, width: cocoaRect.width, height: cocoaRect.height
+        )
 
         completion((display, sourceRect))
     }

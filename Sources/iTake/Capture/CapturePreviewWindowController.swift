@@ -21,12 +21,14 @@ final class CapturePreviewWindowController {
         guard imageSize.width > 0, imageSize.height > 0 else { return Self.maxSize }
 
         let scale = min(
-            Self.maxSize.width / imageSize.width, Self.maxSize.height / imageSize.height, 1)
+            Self.maxSize.width / imageSize.width, Self.maxSize.height / imageSize.height, 1
+        )
         let fitted = CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
 
         return CGSize(
             width: max(fitted.width, Self.minSize.width),
-            height: max(fitted.height, Self.minSize.height))
+            height: max(fitted.height, Self.minSize.height)
+        )
     }
 
     func show(image: NSImage, fileURL: URL) {

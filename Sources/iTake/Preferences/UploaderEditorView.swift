@@ -25,7 +25,7 @@ struct UploaderEditorView: View {
         onSave: @escaping (UploadDestination) -> Void,
         onCancel: @escaping () -> Void
     ) {
-        self.existingID = existing?.id
+        existingID = existing?.id
         self.onSave = onSave
         self.onCancel = onCancel
 
@@ -38,13 +38,16 @@ struct UploaderEditorView: View {
 
         if let existing {
             let storedHeaders = KeychainHelper.headers(
-                destinationID: existing.id, expectedKeys: existing.headerKeys)
+                destinationID: existing.id, expectedKeys: existing.headerKeys
+            )
             _headerPairs = State(
                 initialValue: existing.headerKeys.map { key in
                     KeyValuePair(key: key, value: storedHeaders[key] ?? "")
-                })
+                }
+            )
             _fieldPairs = State(
-                initialValue: existing.formData.map { KeyValuePair(key: $0.key, value: $0.value) })
+                initialValue: existing.formData.map { KeyValuePair(key: $0.key, value: $0.value) }
+            )
         } else {
             _headerPairs = State(initialValue: [])
             _fieldPairs = State(initialValue: [])
@@ -85,7 +88,8 @@ struct UploaderEditorView: View {
                         valuePlaceholder: "Header Value",
                         addLabel: "Add Header",
                         emptyText: "No headers added.",
-                        isSecret: true)
+                        isSecret: true
+                    )
                 } header: {
                     Text("Headers")
                 } footer: {
@@ -104,7 +108,8 @@ struct UploaderEditorView: View {
                             valuePlaceholder: "Field Value",
                             addLabel: "Add Field",
                             emptyText: "No extra fields.",
-                            isSecret: false)
+                            isSecret: false
+                        )
                     } header: {
                         Text("Extra Form Fields")
                     } footer: {
@@ -180,7 +185,8 @@ struct UploaderEditorView: View {
                         }
                         .padding(8)
                         .background(
-                            RoundedRectangle(cornerRadius: 6).fill(.quaternary.opacity(0.5)))
+                            RoundedRectangle(cornerRadius: 6).fill(.quaternary.opacity(0.5))
+                        )
                     }
                 }
             }

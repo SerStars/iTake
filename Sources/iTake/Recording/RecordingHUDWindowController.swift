@@ -36,7 +36,8 @@ final class RecordingHUDWindowController {
 
         let origin = CGPoint(
             x: screen.visibleFrame.midX - size.width / 2,
-            y: screen.visibleFrame.maxY - size.height - 12)
+            y: screen.visibleFrame.maxY - size.height - 12
+        )
 
         let newPanel = NSPanel(
             contentRect: CGRect(origin: origin, size: size),

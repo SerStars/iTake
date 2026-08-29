@@ -11,7 +11,8 @@ enum RecentCaptureActions {
         case .screenshot:
             if let data = try? Data(contentsOf: record.fileURL) {
                 pasteboard.setData(
-                    data, forType: NSPasteboard.PasteboardType(UTType.png.identifier))
+                    data, forType: NSPasteboard.PasteboardType(UTType.png.identifier)
+                )
             }
         case .recording:
             pasteboard.writeObjects([record.fileURL as NSURL])

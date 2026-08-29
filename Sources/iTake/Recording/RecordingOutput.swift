@@ -5,7 +5,9 @@ enum RecordingFormat: String, CaseIterable, Identifiable {
     case mov
     case mp4
 
-    var id: String { rawValue }
+    var id: String {
+        rawValue
+    }
 
     var label: String {
         switch self {
@@ -60,6 +62,7 @@ enum RecordingOutput {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy-MM-dd 'at' HH.mm.ss"
         return directory.appendingPathComponent(
-            "Recording \(formatter.string(from: Date())).\(format.rawValue)")
+            "Recording \(formatter.string(from: Date())).\(format.rawValue)"
+        )
     }
 }

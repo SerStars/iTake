@@ -20,7 +20,8 @@ struct iTakeApp: App {
         _ocrCoordinator = StateObject(wrappedValue: ocr)
 
         GlobalHotKeyManager.shared.registerDefaults(
-            capture: capture, recording: recording, ocr: ocr)
+            capture: capture, recording: recording, ocr: ocr
+        )
     }
 
     var body: some Scene {

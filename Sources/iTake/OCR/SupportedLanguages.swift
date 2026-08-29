@@ -9,4 +9,6 @@ enum SupportedLanguages {
         return dict.map { (code: $0.key, name: $0.value) }
             .sorted { $0.name < $1.name }
     }()
+
+    static let translatable: [(code: String, name: String)] = all.filter { $0.code != "auto" }
 }

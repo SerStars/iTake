@@ -10,6 +10,10 @@ struct GeneralPreferencesView: View {
         false
     @AppStorage(OCRTranslationSettings.autoCopyTranslationKey) private var autoCopyTranslation =
         false
+    @AppStorage(OCRTranslationSettings.defaultTargetLanguageKey) private var defaultTargetLanguage =
+        ""
+
+    private static let targetLanguageOptions = SupportedLanguages.translatable
 
     var body: some View {
         Form {
@@ -55,13 +59,15 @@ struct GeneralPreferencesView: View {
                                     RoundedRectangle(cornerRadius: 6)
                                         .fill(
                                             icon == selectedMenuBarIcon
-                                                ? Color.accentColor.opacity(0.2) : Color.clear)
+                                                ? Color.accentColor.opacity(0.2) : Color.clear
+                                        )
                                 )
                                 .overlay(
                                     RoundedRectangle(cornerRadius: 6)
                                         .stroke(
                                             icon == selectedMenuBarIcon
-                                                ? Color.accentColor : Color.clear, lineWidth: 1.5)
+                                                ? Color.accentColor : Color.clear, lineWidth: 1.5
+                                        )
                                 )
                         }
                         .buttonStyle(.plain)
@@ -73,18 +79,26 @@ struct GeneralPreferencesView: View {
             }
 
             Section {
+                Toggle("Auto-Copy Translation", isOn: $autoCopyTranslation)
+
+                Picker("Default Target Language", selection: $defaultTargetLanguage) {
+                    Text("System Language").tag("")
+                    Divider()
+                    ForEach(Self.targetLanguageOptions, id: \.code) { option in
+                        Text(option.name).tag(option.code)
+                    }
+                }
+            } header: {
+                Text("OCR Translation")
+            }
+
+            Section {
                 Toggle("Launch at Login", isOn: $launchAtLogin)
                     .onChange(of: launchAtLogin) { _, newValue in
                         LoginItemSettings.setEnabled(newValue)
                     }
             } header: {
                 Text("Startup")
-            }
-
-            Section {
-                Toggle("Auto-Copy Translation", isOn: $autoCopyTranslation)
-            } header: {
-                Text("OCR Translation")
             }
         }
         .formStyle(.grouped)

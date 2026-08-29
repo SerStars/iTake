@@ -40,7 +40,7 @@ A native macOS menu bar app for screenshots, screen recording, OCR, annotation a
 
 ## Requirements
 
-- MacOS 15 (Sequoia) or later
+- MacOS 15 (Sequoia) or later, Apple Silicon or Intel - release builds are a universal binary
 - To build: Xcode Command Line Tools (`swiftc`, `codesign`). A full Xcode install isn't required as this is a plain Swift Package
 
 ## Installing

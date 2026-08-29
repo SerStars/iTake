@@ -15,7 +15,9 @@ extension GlobalHotKeyManager {
 
     /// Re-registers every action's hotkey from HotKeyBindingStore. Calls after any binding changes.
     func reapplyAllBindings() {
-        for id in Self.registeredIDs { unregister(id) }
+        for id in Self.registeredIDs {
+            unregister(id)
+        }
         Self.registeredIDs.removeAll()
 
         guard let capture = Self.boundCapture, let recording = Self.boundRecording,
@@ -36,14 +38,17 @@ extension GlobalHotKeyManager {
         for (action, handler) in actionHandlers {
             let binding = HotKeyBindingStore.binding(for: action)
             let id = register(
-                keyCode: binding.keyCode, modifiers: binding.modifiers, handler: handler)
+                keyCode: binding.keyCode, modifiers: binding.modifiers, handler: handler
+            )
             Self.registeredIDs.append(id)
         }
     }
 
     /// Unregisters every hotkey without touching HotKeyBindingStore, used while the recorder field is capturing keystrokes.
     func suspendAll() {
-        for id in Self.registeredIDs { unregister(id) }
+        for id in Self.registeredIDs {
+            unregister(id)
+        }
         Self.registeredIDs.removeAll()
     }
 }

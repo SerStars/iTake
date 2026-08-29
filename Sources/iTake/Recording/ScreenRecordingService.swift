@@ -187,7 +187,8 @@ final class ScreenRecordingService: NSObject, @unchecked Sendable {
 
         for attempt in 1...5 {
             let content = try await SCShareableContent.excludingDesktopWindows(
-                false, onScreenWindowsOnly: true)
+                false, onScreenWindowsOnly: true
+            )
             let matches = content.windows.filter { ids.contains($0.windowID) }
             DebugLog.log(
                 "resolveWindows attempt \(attempt)/5 — want \(ids), matched \(matches.count) of \(content.windows.count) on-screen windows"
@@ -201,13 +202,14 @@ final class ScreenRecordingService: NSObject, @unchecked Sendable {
         }
 
         DebugLog.log(
-            "resolveWindows giving up after retries — recording will NOT exclude window(s) \(ids)")
+            "resolveWindows giving up after retries — recording will NOT exclude window(s) \(ids)"
+        )
         return []
     }
 
     func setPaused(_ paused: Bool) {
         recordingQueue.sync {
-            if self.isPaused && !paused {
+            if self.isPaused, !paused {
                 self.pendingResyncAfterPause = true
             }
             self.isPaused = paused
@@ -281,7 +283,8 @@ final class ScreenRecordingService: NSObject, @unchecked Sendable {
         var count: CMItemCount = 0
         guard
             CMSampleBufferGetSampleTimingInfoArray(
-                sampleBuffer, entryCount: 0, arrayToFill: nil, entriesNeededOut: &count) == noErr,
+                sampleBuffer, entryCount: 0, arrayToFill: nil, entriesNeededOut: &count
+            ) == noErr,
             count > 0
         else {
             return sampleBuffer
@@ -290,7 +293,8 @@ final class ScreenRecordingService: NSObject, @unchecked Sendable {
         var timingInfos = [CMSampleTimingInfo](repeating: CMSampleTimingInfo(), count: count)
         guard
             CMSampleBufferGetSampleTimingInfoArray(
-                sampleBuffer, entryCount: count, arrayToFill: &timingInfos, entriesNeededOut: nil)
+                sampleBuffer, entryCount: count, arrayToFill: &timingInfos, entriesNeededOut: nil
+            )
                 == noErr
         else {
             return sampleBuffer
@@ -298,10 +302,12 @@ final class ScreenRecordingService: NSObject, @unchecked Sendable {
 
         for i in 0..<timingInfos.count {
             timingInfos[i].presentationTimeStamp = CMTimeSubtract(
-                timingInfos[i].presentationTimeStamp, offset)
+                timingInfos[i].presentationTimeStamp, offset
+            )
             if timingInfos[i].decodeTimeStamp.isValid {
                 timingInfos[i].decodeTimeStamp = CMTimeSubtract(
-                    timingInfos[i].decodeTimeStamp, offset)
+                    timingInfos[i].decodeTimeStamp, offset
+                )
             }
         }
 
@@ -320,7 +326,7 @@ final class ScreenRecordingService: NSObject, @unchecked Sendable {
 
 extension ScreenRecordingService: SCStreamOutput {
     func stream(
-        _ stream: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer,
+        _: SCStream, didOutputSampleBuffer sampleBuffer: CMSampleBuffer,
         of outputType: SCStreamOutputType
     ) {
         // Always invoked on recordingQueue (passed as sampleHandlerQueue above), so touching
@@ -332,7 +338,7 @@ extension ScreenRecordingService: SCStreamOutput {
 
         if pendingResyncAfterPause, let lastTime = lastRawPresentationTime {
             let pausedGap = CMTimeSubtract(rawPresentationTime, lastTime)
-            if pausedGap.isValid && pausedGap.seconds > 0 {
+            if pausedGap.isValid, pausedGap.seconds > 0 {
                 pausedAccumulatedDuration = CMTimeAdd(pausedAccumulatedDuration, pausedGap)
             }
             pendingResyncAfterPause = false
@@ -368,7 +374,8 @@ extension ScreenRecordingService: SCStreamOutput {
             }
             guard
                 let retimed = retimedSampleBuffer(
-                    sampleBuffer, subtracting: pausedAccumulatedDuration)
+                    sampleBuffer, subtracting: pausedAccumulatedDuration
+                )
             else { return }
             if input.append(retimed) {
                 lastRawPresentationTime = rawPresentationTime
@@ -380,7 +387,7 @@ extension ScreenRecordingService: SCStreamOutput {
 }
 
 extension ScreenRecordingService: SCStreamDelegate {
-    func stream(_ stream: SCStream, didStopWithError error: Error) {
+    func stream(_: SCStream, didStopWithError error: Error) {
         DebugLog.log("recording stream stopped with error: \(error)")
     }
 }

@@ -15,12 +15,13 @@ enum AnnotationImageEffects {
             height: rect.height
         ).intersection(ciImage.extent)
         guard !flippedRect.isEmpty else { return nil }
-
-        let radius = max(8, min(rect.width, rect.height) / 6)
+        let radius = max(20, min(rect.width, rect.height) / 2)
 
         let padded = flippedRect.insetBy(dx: -radius * 2, dy: -radius * 2).intersection(
-            ciImage.extent)
-        let croppedForBlur = ciImage.cropped(to: padded)
+            ciImage.extent
+        )
+
+        let croppedForBlur = ciImage.cropped(to: padded).clampedToExtent()
 
         let filter = CIFilter.gaussianBlur()
         filter.inputImage = croppedForBlur

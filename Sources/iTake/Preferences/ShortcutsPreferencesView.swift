@@ -44,14 +44,18 @@ struct ShortcutsPreferencesView: View {
                         Spacer()
                         HotKeyRecorderView(
                             displayString: HotKeyFormatter.string(
-                                for: bindings[action] ?? action.customDefaultBinding),
+                                for: bindings[action] ?? action.customDefaultBinding
+                            ),
                             onCapture: { keyCode, modifiers in
                                 let newBinding = HotKeyBinding(
-                                    keyCode: keyCode, modifiers: modifiers)
+                                    keyCode: keyCode, modifiers: modifiers
+                                )
 
                                 HotKeyConflictActions.applyBinding(newBinding, to: action) {
                                     success in
-                                    if success { reloadBindings() }
+                                    if success {
+                                        reloadBindings()
+                                    }
                                 }
                             }
                         )
@@ -76,6 +80,7 @@ struct ShortcutsPreferencesView: View {
         bindings = Dictionary(
             uniqueKeysWithValues: HotKeyAction.allCases.map {
                 ($0, HotKeyBindingStore.binding(for: $0))
-            })
+            }
+        )
     }
 }

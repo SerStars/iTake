@@ -12,7 +12,9 @@ private enum UploaderEditorTarget: Identifiable {
     }
 
     var existingDestination: UploadDestination? {
-        if case .edit(let destination) = self { return destination }
+        if case .edit(let destination) = self {
+            return destination
+        }
         return nil
     }
 }

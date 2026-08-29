@@ -11,7 +11,9 @@ enum UploadSettings {
 
     static var autoCopyUploadedURL: Bool {
         get {
-            if UserDefaults.standard.object(forKey: autoCopyKey) == nil { return true }
+            if UserDefaults.standard.object(forKey: autoCopyKey) == nil {
+                return true
+            }
             return UserDefaults.standard.bool(forKey: autoCopyKey)
         }
         set { UserDefaults.standard.set(newValue, forKey: autoCopyKey) }

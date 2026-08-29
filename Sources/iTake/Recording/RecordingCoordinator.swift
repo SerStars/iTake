@@ -115,7 +115,8 @@ final class RecordingCoordinator: ObservableObject {
                 if !self.isPaused {
                     let totalSeconds = max(0, Int(Date().timeIntervalSince(start)))
                     RecordingHUDWindowController.shared.updateElapsed(
-                        Self.formatElapsed(totalSeconds))
+                        Self.formatElapsed(totalSeconds)
+                    )
                 }
                 try? await Task.sleep(nanoseconds: 500_000_000)
             }

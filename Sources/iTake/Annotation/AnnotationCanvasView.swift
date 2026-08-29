@@ -7,6 +7,7 @@ struct AnnotationCanvasView: View {
     let selectedTool: AnnotationTool
     let selectedColor: Color
     let lineWidth: CGFloat
+    let isFilled: Bool
     @Binding var zoomLevel: CGFloat
     @Binding var selectedAnnotationID: UUID?
     let editingAnnotation: Annotation?
@@ -52,7 +53,8 @@ struct AnnotationCanvasView: View {
                 magnifyStartZoom = start
                 zoomLevel = min(
                     Self.zoomRange.upperBound,
-                    max(Self.zoomRange.lowerBound, start * value.magnification))
+                    max(Self.zoomRange.lowerBound, start * value.magnification)
+                )
             }
             .onEnded { _ in
                 magnifyStartZoom = nil
@@ -63,20 +65,26 @@ struct AnnotationCanvasView: View {
         GeometryReader { geo in
             let availableSize = CGSize(
                 width: max(geo.size.width - Self.margin * 2, 1),
-                height: max(geo.size.height - Self.margin * 2, 1))
+                height: max(geo.size.height - Self.margin * 2, 1)
+            )
             let fitScale = min(
-                availableSize.width / image.size.width, availableSize.height / image.size.height)
+                availableSize.width / image.size.width, availableSize.height / image.size.height
+            )
             let scale = fitScale * zoomLevel
             let displaySize = CGSize(
-                width: image.size.width * scale, height: image.size.height * scale)
+                width: image.size.width * scale, height: image.size.height * scale
+            )
 
             ScrollView([.horizontal, .vertical], showsIndicators: true) {
                 ZStack(alignment: .topLeading) {
                     Canvas { context, _ in
                         context.draw(
-                            Image(nsImage: image), in: CGRect(origin: .zero, size: displaySize))
+                            Image(nsImage: image), in: CGRect(origin: .zero, size: displaySize)
+                        )
                         for annotation in annotations {
-                            if annotation.id == editingAnnotation?.id { continue }
+                            if annotation.id == editingAnnotation?.id {
+                                continue
+                            }
                             draw(annotation, in: context, scale: scale)
                             if annotation.id == selectedAnnotationID {
                                 drawSelectionBox(for: annotation, in: context, scale: scale)
@@ -116,7 +124,8 @@ struct AnnotationCanvasView: View {
                                 text: $pendingTextString,
                                 font: .systemFont(
                                     ofSize: Annotation.textFontSize(for: lineWidth),
-                                    weight: .semibold),
+                                    weight: .semibold
+                                ),
                                 color: NSColor(selectedColor),
                                 onCommit: commitText,
                                 onCancel: cancelTextEditing
@@ -126,7 +135,8 @@ struct AnnotationCanvasView: View {
                         .background(RoundedRectangle(cornerRadius: 8).fill(.regularMaterial))
                         .overlay(
                             RoundedRectangle(cornerRadius: 8).stroke(
-                                Color.primary.opacity(0.15), lineWidth: 1)
+                                Color.primary.opacity(0.15), lineWidth: 1
+                            )
                         )
                         .shadow(color: .black.opacity(0.2), radius: 8, y: 2)
                         .offset(x: pendingTextPosition.x * scale, y: pendingTextPosition.y * scale)
@@ -141,7 +151,8 @@ struct AnnotationCanvasView: View {
                             .background(RoundedRectangle(cornerRadius: 8).fill(.regularMaterial))
                             .overlay(
                                 RoundedRectangle(cornerRadius: 8).stroke(
-                                    Color.primary.opacity(0.15), lineWidth: 1)
+                                    Color.primary.opacity(0.15), lineWidth: 1
+                                )
                             )
                             .shadow(color: .black.opacity(0.2), radius: 6, y: 2)
                             .frame(width: 44)
@@ -216,7 +227,9 @@ struct AnnotationCanvasView: View {
                         freehandPoints.append(point)
                     }
                 } else {
-                    if dragStart == nil { dragStart = point }
+                    if dragStart == nil {
+                        dragStart = point
+                    }
                     dragCurrent = point
                 }
             }
@@ -229,7 +242,9 @@ struct AnnotationCanvasView: View {
                     eraserCursorPoint = nil
                 }
 
-                if selectedTool == .eraser { return }
+                if selectedTool == .eraser {
+                    return
+                }
 
                 if let draggingAnnotationID {
                     let moved = hypot(value.translation.width, value.translation.height) > 3
@@ -255,7 +270,9 @@ struct AnnotationCanvasView: View {
             let padding = Self.hitTestPadding + annotation.lineWidth / 2
             switch annotation.shape {
             case .arrow(let start, let end), .line(let start, let end):
-                if distanceToSegment(point, start, end) <= padding { return annotation }
+                if distanceToSegment(point, start, end) <= padding {
+                    return annotation
+                }
             case .freehand(let points):
                 guard points.count > 1 else { continue }
                 for i in 0..<(points.count - 1) {
@@ -309,7 +326,9 @@ struct AnnotationCanvasView: View {
             onAnnotationAdded(
                 Annotation(
                     shape: pathAnnotationShape(for: selectedTool, points: freehandPoints),
-                    color: selectedColor, lineWidth: lineWidth))
+                    color: selectedColor, lineWidth: lineWidth
+                )
+            )
 
         case .eraser:
             return
@@ -328,7 +347,11 @@ struct AnnotationCanvasView: View {
             let rect = rect(from: start, to: endPoint)
             guard rect.width > Self.minShapeSize, rect.height > Self.minShapeSize else { return }
             guard let shape = rectAnnotationShape(for: selectedTool, rect: rect) else { return }
-            onAnnotationAdded(Annotation(shape: shape, color: selectedColor, lineWidth: lineWidth))
+            onAnnotationAdded(
+                Annotation(
+                    shape: shape, color: selectedColor, lineWidth: lineWidth, isFilled: isFilled
+                )
+            )
         }
     }
 
@@ -399,13 +422,17 @@ struct AnnotationCanvasView: View {
         var current: [CGPoint] = []
         for point in points {
             if distance(point, center) <= radius {
-                if current.count > 1 { runs.append(current) }
+                if current.count > 1 {
+                    runs.append(current)
+                }
                 current = []
             } else {
                 current.append(point)
             }
         }
-        if current.count > 1 { runs.append(current) }
+        if current.count > 1 {
+            runs.append(current)
+        }
         return runs
     }
 
@@ -417,7 +444,8 @@ struct AnnotationCanvasView: View {
             if !trimmed.isEmpty {
                 onAnnotationEdited(
                     editingAnnotation.id, .text(position: position, string: trimmed), selectedColor,
-                    lineWidth)
+                    lineWidth
+                )
             } else {
                 onEditCancelled()
             }
@@ -425,7 +453,9 @@ struct AnnotationCanvasView: View {
             onAnnotationAdded(
                 Annotation(
                     shape: .text(position: position, string: trimmed), color: selectedColor,
-                    lineWidth: lineWidth))
+                    lineWidth: lineWidth
+                )
+            )
         }
 
         pendingTextPosition = nil
@@ -443,7 +473,9 @@ struct AnnotationCanvasView: View {
 
     private var nextStepNumber: Int {
         annotations.filter {
-            if case .step = $0.shape { return true }
+            if case .step = $0.shape {
+                return true
+            }
             return false
         }.count + 1
     }
@@ -455,7 +487,9 @@ struct AnnotationCanvasView: View {
         onAnnotationAdded(
             Annotation(
                 shape: .step(position: position, number: number), color: selectedColor,
-                lineWidth: lineWidth))
+                lineWidth: lineWidth
+            )
+        )
         pendingStepPosition = nil
         pendingStepNumberText = ""
     }
@@ -467,7 +501,8 @@ struct AnnotationCanvasView: View {
             guard freehandPoints.count > 1 else { return nil }
             return Annotation(
                 shape: pathAnnotationShape(for: selectedTool, points: freehandPoints),
-                color: selectedColor, lineWidth: lineWidth)
+                color: selectedColor, lineWidth: lineWidth
+            )
         case .text, .step, .eraser:
             return nil
         case .arrow, .line:
@@ -480,16 +515,20 @@ struct AnnotationCanvasView: View {
             guard let current = dragCurrent else { return nil }
             guard
                 let shape = rectAnnotationShape(
-                    for: selectedTool, rect: rect(from: start, to: current))
+                    for: selectedTool, rect: rect(from: start, to: current)
+                )
             else { return nil }
-            return Annotation(shape: shape, color: selectedColor, lineWidth: lineWidth)
+            return Annotation(
+                shape: shape, color: selectedColor, lineWidth: lineWidth, isFilled: isFilled
+            )
         }
     }
 
     private func rect(from start: CGPoint, to end: CGPoint) -> CGRect {
         CGRect(
             x: min(start.x, end.x), y: min(start.y, end.y),
-            width: abs(end.x - start.x), height: abs(end.y - start.y))
+            width: abs(end.x - start.x), height: abs(end.y - start.y)
+        )
     }
 
     private func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat {
@@ -498,7 +537,8 @@ struct AnnotationCanvasView: View {
 
     private func draw(_ annotation: Annotation, in context: GraphicsContext, scale: CGFloat) {
         let strokeStyle = StrokeStyle(
-            lineWidth: annotation.lineWidth * scale, lineCap: .round, lineJoin: .round)
+            lineWidth: annotation.lineWidth * scale, lineCap: .round, lineJoin: .round
+        )
 
         switch annotation.shape {
         case .arrow(let start, let end):
@@ -514,12 +554,16 @@ struct AnnotationCanvasView: View {
             path.addLine(
                 to: CGPoint(
                     x: p2.x - headLength * cos(angle - headAngle),
-                    y: p2.y - headLength * sin(angle - headAngle)))
+                    y: p2.y - headLength * sin(angle - headAngle)
+                )
+            )
             path.move(to: p2)
             path.addLine(
                 to: CGPoint(
                     x: p2.x - headLength * cos(angle + headAngle),
-                    y: p2.y - headLength * sin(angle + headAngle)))
+                    y: p2.y - headLength * sin(angle + headAngle)
+                )
+            )
             context.stroke(path, with: .color(annotation.color), style: strokeStyle)
 
         case .line(let start, let end):
@@ -529,44 +573,49 @@ struct AnnotationCanvasView: View {
             context.stroke(path, with: .color(annotation.color), style: strokeStyle)
 
         case .rectangle(let rect):
-            context.stroke(
-                Path(scaledRect(rect, scale: scale)), with: .color(annotation.color),
-                style: strokeStyle)
+            fillOrStroke(
+                Path(scaledRect(rect, scale: scale)), annotation: annotation, in: context,
+                style: strokeStyle
+            )
 
         case .ellipse(let rect):
-            context.stroke(
-                Path(ellipseIn: scaledRect(rect, scale: scale)), with: .color(annotation.color),
-                style: strokeStyle)
+            fillOrStroke(
+                Path(ellipseIn: scaledRect(rect, scale: scale)), annotation: annotation,
+                in: context, style: strokeStyle
+            )
 
         case .triangle(let rect):
             var path = Path()
             path.addLines(Annotation.trianglePoints(in: rect).map { $0.scaled(by: scale) })
             path.closeSubpath()
-            context.stroke(path, with: .color(annotation.color), style: strokeStyle)
+            fillOrStroke(path, annotation: annotation, in: context, style: strokeStyle)
 
         case .star(let rect):
             var path = Path()
             path.addLines(Annotation.starPoints(in: rect).map { $0.scaled(by: scale) })
             path.closeSubpath()
-            context.stroke(path, with: .color(annotation.color), style: strokeStyle)
+            fillOrStroke(path, annotation: annotation, in: context, style: strokeStyle)
 
         case .roundedRectangle(let rect):
             let cornerRadius = Annotation.roundedRectCornerRadius(for: rect) * scale
-            context.stroke(
+            fillOrStroke(
                 Path(roundedRect: scaledRect(rect, scale: scale), cornerRadius: cornerRadius),
-                with: .color(annotation.color), style: strokeStyle)
+                annotation: annotation, in: context, style: strokeStyle
+            )
 
         case .speechBubble(let rect):
             let bodyRect = Annotation.speechBubbleBodyRect(for: rect)
             let cornerRadius = Annotation.roundedRectCornerRadius(for: bodyRect) * scale
-            context.stroke(
+            fillOrStroke(
                 Path(roundedRect: scaledRect(bodyRect, scale: scale), cornerRadius: cornerRadius),
-                with: .color(annotation.color), style: strokeStyle)
+                annotation: annotation, in: context, style: strokeStyle
+            )
             var tailPath = Path()
             tailPath.addLines(
-                Annotation.speechBubbleTailPoints(in: rect).map { $0.scaled(by: scale) })
+                Annotation.speechBubbleTailPoints(in: rect).map { $0.scaled(by: scale) }
+            )
             tailPath.closeSubpath()
-            context.stroke(tailPath, with: .color(annotation.color), style: strokeStyle)
+            fillOrStroke(tailPath, annotation: annotation, in: context, style: strokeStyle)
 
         case .freehand(let points):
             guard points.count > 1 else { return }
@@ -581,21 +630,25 @@ struct AnnotationCanvasView: View {
             let fontSize = Annotation.textFontSize(for: annotation.lineWidth)
             let resolved = context.resolve(
                 Text(string).font(.system(size: fontSize * scale, weight: .semibold))
-                    .foregroundColor(annotation.color))
+                    .foregroundColor(annotation.color)
+            )
             context.draw(
                 resolved, at: CGPoint(x: position.x * scale, y: position.y * scale),
-                anchor: .topLeading)
+                anchor: .topLeading
+            )
 
         case .step(let position, let number):
             let diameter = Annotation.stepDiameter(for: annotation.lineWidth) * scale
             let center = CGPoint(x: position.x * scale, y: position.y * scale)
             let circleRect = CGRect(
                 x: center.x - diameter / 2, y: center.y - diameter / 2, width: diameter,
-                height: diameter)
+                height: diameter
+            )
             context.fill(Path(ellipseIn: circleRect), with: .color(annotation.color))
             let resolved = context.resolve(
                 Text(String(number)).font(.system(size: diameter * 0.5, weight: .bold))
-                    .foregroundColor(.white))
+                    .foregroundColor(.white)
+            )
             context.draw(resolved, at: center, anchor: .center)
 
         case .highlighter(let points):
@@ -608,7 +661,8 @@ struct AnnotationCanvasView: View {
             let brushWidth = Annotation.brushLineWidth(for: annotation.lineWidth) * scale
             context.stroke(
                 path, with: .color(annotation.color.opacity(0.4)),
-                style: StrokeStyle(lineWidth: brushWidth, lineCap: .round, lineJoin: .round))
+                style: StrokeStyle(lineWidth: brushWidth, lineCap: .round, lineJoin: .round)
+            )
 
         case .blur(let points):
             guard points.count > 1 else { return }
@@ -624,7 +678,8 @@ struct AnnotationCanvasView: View {
             }
             let brushWidth = Annotation.brushLineWidth(for: annotation.lineWidth) * scale
             let thickPath = strokePath.strokedPath(
-                StrokeStyle(lineWidth: brushWidth, lineCap: .round, lineJoin: .round))
+                StrokeStyle(lineWidth: brushWidth, lineCap: .round, lineJoin: .round)
+            )
 
             context.drawLayer { layerContext in
                 layerContext.clip(to: thickPath)
@@ -640,22 +695,36 @@ struct AnnotationCanvasView: View {
         context.stroke(
             Path(roundedRect: scaledRect, cornerRadius: 3),
             with: .color(.accentColor),
-            style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+            style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])
+        )
     }
 
     private func drawEraserCursor(at point: CGPoint, in context: GraphicsContext, scale: CGFloat) {
         let radius = eraserRadius * scale
         let center = point.scaled(by: scale)
         let circleRect = CGRect(
-            x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2)
+            x: center.x - radius, y: center.y - radius, width: radius * 2, height: radius * 2
+        )
         context.stroke(
             Path(ellipseIn: circleRect), with: .color(.accentColor),
-            style: StrokeStyle(lineWidth: 1.5, dash: [4, 3]))
+            style: StrokeStyle(lineWidth: 1.5, dash: [4, 3])
+        )
+    }
+
+    private func fillOrStroke(
+        _ path: Path, annotation: Annotation, in context: GraphicsContext, style: StrokeStyle
+    ) {
+        if annotation.isFilled {
+            context.fill(path, with: .color(annotation.color))
+        } else {
+            context.stroke(path, with: .color(annotation.color), style: style)
+        }
     }
 
     private func scaledRect(_ rect: CGRect, scale: CGFloat) -> CGRect {
         CGRect(
             x: rect.minX * scale, y: rect.minY * scale, width: rect.width * scale,
-            height: rect.height * scale)
+            height: rect.height * scale
+        )
     }
 }

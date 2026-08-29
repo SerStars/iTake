@@ -4,6 +4,7 @@ struct AnnotationToolbar: View {
     @Binding var selectedTool: AnnotationTool
     @Binding var selectedColor: Color
     @Binding var lineWidth: CGFloat
+    @Binding var isFilled: Bool
     @Binding var zoomLevel: CGFloat
     let canUndo: Bool
     let canRedo: Bool
@@ -24,19 +25,31 @@ struct AnnotationToolbar: View {
                 HStack(spacing: 4) {
                     ForEach(AnnotationTool.allCases) { tool in
                         Button {
-                            selectedTool = tool
+                            if tool == selectedTool, tool.supportsFill {
+                                isFilled.toggle()
+                            } else {
+                                selectedTool = tool
+                            }
                         } label: {
-                            Image(systemName: tool.systemImage)
-                                .frame(width: 28, height: 28)
-                                .background(
-                                    RoundedRectangle(cornerRadius: 6)
-                                        .fill(
-                                            tool == selectedTool
-                                                ? Color.accentColor.opacity(0.25) : Color.clear)
-                                )
+                            Image(
+                                systemName: tool == selectedTool && isFilled
+                                    ? (tool.filledSystemImage ?? tool.systemImage)
+                                    : tool.systemImage
+                            )
+                            .frame(width: 28, height: 28)
+                            .background(
+                                RoundedRectangle(cornerRadius: 6)
+                                    .fill(
+                                        tool == selectedTool
+                                            ? Color.accentColor.opacity(0.25) : Color.clear
+                                    )
+                            )
                         }
                         .buttonStyle(.plain)
-                        .help(tool.label)
+                        .help(
+                            tool == selectedTool && tool.supportsFill
+                                ? "\(tool.label) (click again to toggle fill)" : tool.label
+                        )
                     }
                 }
             }
@@ -54,7 +67,8 @@ struct AnnotationToolbar: View {
                             .overlay(
                                 Circle().stroke(
                                     Color.primary.opacity(color == selectedColor ? 0.9 : 0.15),
-                                    lineWidth: color == selectedColor ? 2 : 1)
+                                    lineWidth: color == selectedColor ? 2 : 1
+                                )
                             )
                     }
                     .buttonStyle(.plain)
@@ -69,7 +83,8 @@ struct AnnotationToolbar: View {
                         .fill(
                             AngularGradient(
                                 colors: [.red, .yellow, .green, .blue, .purple, .red],
-                                center: .center)
+                                center: .center
+                            )
                         )
                         .frame(width: 16, height: 16)
                         .overlay(Circle().stroke(Color.primary.opacity(0.3), lineWidth: 1))

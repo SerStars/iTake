@@ -36,7 +36,8 @@ final class PinnedCaptureWindowController {
 
         let view = PinnedCaptureView(
             image: image, displayState: displayState, onClose: onClose,
-            onRequestClickThrough: onRequestClickThrough)
+            onRequestClickThrough: onRequestClickThrough
+        )
         newPanel.contentView = NSHostingView(rootView: view)
 
         newPanel.setFrameOrigin(Self.origin(for: size, anchorPoint: anchorPoint))
@@ -51,7 +52,8 @@ final class PinnedCaptureWindowController {
             guard let visibleFrame = screen?.visibleFrame else { return raw }
             return CGPoint(
                 x: min(max(raw.x, visibleFrame.minX), visibleFrame.maxX - size.width),
-                y: min(max(raw.y, visibleFrame.minY), visibleFrame.maxY - size.height))
+                y: min(max(raw.y, visibleFrame.minY), visibleFrame.maxY - size.height)
+            )
         }
 
         guard let screen = NSScreen.main else { return .zero }
@@ -59,7 +61,8 @@ final class PinnedCaptureWindowController {
         cascadeStep += 1
         return CGPoint(
             x: screen.visibleFrame.midX - size.width / 2 + offset,
-            y: screen.visibleFrame.midY - size.height / 2 - offset)
+            y: screen.visibleFrame.midY - size.height / 2 - offset
+        )
     }
 
     func show() {

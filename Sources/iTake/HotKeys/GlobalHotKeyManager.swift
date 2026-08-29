@@ -24,7 +24,8 @@ final class GlobalHotKeyManager {
         let id = EventHotKeyID(signature: Self.signature, id: hotKeyID)
         var hotKeyRef: EventHotKeyRef?
         let status = RegisterEventHotKey(
-            keyCode, modifiers, id, GetApplicationEventTarget(), 0, &hotKeyRef)
+            keyCode, modifiers, id, GetApplicationEventTarget(), 0, &hotKeyRef
+        )
 
         if status == noErr, let hotKeyRef {
             hotKeyRefs[hotKeyID] = hotKeyRef
@@ -45,7 +46,8 @@ final class GlobalHotKeyManager {
 
     private func installEventHandler() {
         var eventType = EventTypeSpec(
-            eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed))
+            eventClass: OSType(kEventClassKeyboard), eventKind: UInt32(kEventHotKeyPressed)
+        )
 
         InstallEventHandler(
             GetApplicationEventTarget(),

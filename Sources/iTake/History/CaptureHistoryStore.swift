@@ -13,14 +13,16 @@ final class CaptureHistoryStore: ObservableObject {
 
     private init() {
         let baseDir = FileManager.default.urls(
-            for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appendingPathComponent("iTake", isDirectory: true)
+            for: .applicationSupportDirectory, in: .userDomainMask
+        )[0]
+        .appendingPathComponent("iTake", isDirectory: true)
         try? FileManager.default.createDirectory(at: baseDir, withIntermediateDirectories: true)
 
         indexURL = baseDir.appendingPathComponent("history.json")
         thumbnailsDirectory = baseDir.appendingPathComponent("Thumbnails", isDirectory: true)
         try? FileManager.default.createDirectory(
-            at: thumbnailsDirectory, withIntermediateDirectories: true)
+            at: thumbnailsDirectory, withIntermediateDirectories: true
+        )
 
         load()
     }
@@ -36,8 +38,10 @@ final class CaptureHistoryStore: ObservableObject {
 
         records.insert(
             CaptureRecord(
-                id: id, fileURL: fileURL, thumbnailFileName: thumbnailFileName, kind: kind),
-            at: 0)
+                id: id, fileURL: fileURL, thumbnailFileName: thumbnailFileName, kind: kind
+            ),
+            at: 0
+        )
         trimIfNeeded()
         persist()
     }
@@ -61,7 +65,8 @@ final class CaptureHistoryStore: ObservableObject {
     func remove(_ record: CaptureRecord) {
         try? FileManager.default.removeItem(at: record.fileURL)
         try? FileManager.default.removeItem(
-            at: thumbnailsDirectory.appendingPathComponent(record.thumbnailFileName))
+            at: thumbnailsDirectory.appendingPathComponent(record.thumbnailFileName)
+        )
         records.removeAll { $0.id == record.id }
         persist()
     }
@@ -70,7 +75,8 @@ final class CaptureHistoryStore: ObservableObject {
         records.removeAll()
         try? FileManager.default.removeItem(at: thumbnailsDirectory)
         try? FileManager.default.createDirectory(
-            at: thumbnailsDirectory, withIntermediateDirectories: true)
+            at: thumbnailsDirectory, withIntermediateDirectories: true
+        )
         persist()
     }
 
@@ -78,7 +84,8 @@ final class CaptureHistoryStore: ObservableObject {
         while records.count > maxRecords {
             guard let last = records.popLast() else { break }
             try? FileManager.default.removeItem(
-                at: thumbnailsDirectory.appendingPathComponent(last.thumbnailFileName))
+                at: thumbnailsDirectory.appendingPathComponent(last.thumbnailFileName)
+            )
         }
     }
 

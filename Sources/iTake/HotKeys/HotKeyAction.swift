@@ -10,7 +10,9 @@ enum HotKeyAction: String, CaseIterable, Identifiable {
     case pinRegion
     case toggleRecording
 
-    var id: String { rawValue }
+    var id: String {
+        rawValue
+    }
 
     var label: String {
         switch self {

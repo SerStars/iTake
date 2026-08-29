@@ -73,10 +73,12 @@ extension UploadDestination {
         let file = ExternalUploaderFile(
             name: name,
             request: .init(
-                url: requestURL, method: httpMethod, headers: headers.isEmpty ? nil : headers),
+                url: requestURL, method: httpMethod, headers: headers.isEmpty ? nil : headers
+            ),
             body: .init(
                 type: bodyType.rawValue, fileField: fileFormName,
-                fields: formData.isEmpty ? nil : formData),
+                fields: formData.isEmpty ? nil : formData
+            ),
             response: .init(linkPath: responseLinkPath)
         )
 

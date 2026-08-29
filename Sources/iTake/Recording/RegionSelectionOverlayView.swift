@@ -34,13 +34,17 @@ final class RegionSelectionOverlayView: NSView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override var acceptsFirstResponder: Bool { true }
+    override var acceptsFirstResponder: Bool {
+        true
+    }
 
-    override func acceptsFirstMouse(for event: NSEvent?) -> Bool { true }
+    override func acceptsFirstMouse(for _: NSEvent?) -> Bool {
+        true
+    }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
@@ -68,7 +72,7 @@ final class RegionSelectionOverlayView: NSView {
         needsDisplay = true
     }
 
-    override func mouseUp(with event: NSEvent) {
+    override func mouseUp(with _: NSEvent) {
         dragStart = nil
         guard currentRect.width > 4, currentRect.height > 4 else {
             currentRect = .zero
@@ -87,7 +91,9 @@ final class RegionSelectionOverlayView: NSView {
         case 53:  // esc
             onCancel?()
         case 36:  // return
-            if isConfirming { confirmTapped() }
+            if isConfirming {
+                confirmTapped()
+            }
         default:
             super.keyDown(with: event)
         }
@@ -118,10 +124,11 @@ final class RegionSelectionOverlayView: NSView {
 
         cancelButton.setFrameOrigin(NSPoint(x: barX, y: barY))
         startButton.setFrameOrigin(
-            NSPoint(x: barX + cancelButton.frame.width + spacing, y: barY))
+            NSPoint(x: barX + cancelButton.frame.width + spacing, y: barY)
+        )
     }
 
-    override func draw(_ dirtyRect: NSRect) {
+    override func draw(_: NSRect) {
         NSColor.black.withAlphaComponent(0.2).setFill()
         bounds.fill()
 

@@ -44,7 +44,8 @@ enum ScreenCaptureService {
                 let stderrData = stderrPipe.fileHandleForReading.readDataToEndOfFile()
                 let stderrText = String(data: stderrData, encoding: .utf8) ?? ""
                 DebugLog.log(
-                    "screencapture exited status=\(proc.terminationStatus) stderr=\(stderrText)")
+                    "screencapture exited status=\(proc.terminationStatus) stderr=\(stderrText)"
+                )
 
                 if FileManager.default.fileExists(atPath: url.path) {
                     continuation.resume(returning: url)

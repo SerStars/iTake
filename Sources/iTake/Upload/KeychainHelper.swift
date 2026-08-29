@@ -64,13 +64,12 @@ enum KeychainHelper {
         var result: AnyObject?
         let status = SecItemCopyMatching(query as CFDictionary, &result)
         guard status == errSecSuccess, let data = result as? Data,
-            let decoded = try? JSONDecoder().decode([String: String].self, from: data)
+              let decoded = try? JSONDecoder().decode([String: String].self, from: data)
         else { return [:] }
         return decoded
     }
 
-    private static func legacyValue(forHeaderKey headerKey: String, destinationID: UUID) -> String?
-    {
+    private static func legacyValue(forHeaderKey headerKey: String, destinationID: UUID) -> String? {
         let account = "\(destinationID.uuidString).\(headerKey)"
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,

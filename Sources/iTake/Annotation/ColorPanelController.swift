@@ -7,7 +7,7 @@ final class ColorPanelController: NSObject {
 
     private var onColorChange: ((Color) -> Void)?
 
-    private override init() {
+    override private init() {
         super.init()
     }
 

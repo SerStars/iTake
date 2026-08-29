@@ -11,39 +11,46 @@ enum GoogleTranslateService {
     }
 
     private struct Response: Decodable {
-        struct Sentence: Decodable {
-            let trans: String?
-        }
-        let sentences: [Sentence]?
-        let src: String?
+        let translation: String?
+        let sourceLanguage: String?
     }
+
+    // Public key Google's own Chrome "Translate" feature uses for this endpoint; widely relied on
+    // by other open-source translate clients since it isn't tied to a personal/billable project.
+    private static let apiKey = "AIzaSyDLEeFI5OtFBwYBIoK_jj5m32rZK5CkCXA"
 
     static func translate(
         _ text: String, from sourceLanguageCode: String = "auto",
         to targetLanguageCode: String = Self.deviceLanguageCode
     ) async throws -> Result {
         var components = URLComponents(
-            string: "https://translate.googleapis.com/translate_a/single")!
+            string: "https://translate-pa.googleapis.com/v1/translate"
+        )!
         components.queryItems = [
-            URLQueryItem(name: "client", value: "gtx"),
-            URLQueryItem(name: "sl", value: sourceLanguageCode),
-            URLQueryItem(name: "tl", value: targetLanguageCode),
-            URLQueryItem(name: "dt", value: "t"),
-            URLQueryItem(name: "dj", value: "1"),
-            URLQueryItem(name: "source", value: "input"),
-            URLQueryItem(name: "q", value: text),
+            URLQueryItem(name: "params.client", value: "gtx"),
+            URLQueryItem(name: "dataTypes", value: "TRANSLATION"),
+            URLQueryItem(name: "key", value: apiKey),
+            URLQueryItem(name: "query.sourceLanguage", value: sourceLanguageCode),
+            URLQueryItem(name: "query.targetLanguage", value: targetLanguageCode),
+            URLQueryItem(name: "query.text", value: text),
         ]
         guard let url = components.url else { throw GoogleTranslateError.invalidResponse }
 
-        let (data, response) = try await URLSession.shared.data(from: url)
-        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200 else {
+        var request = URLRequest(url: url)
+        request.timeoutInterval = 8
+
+        let (data, response) = try await URLSession.shared.data(for: request)
+        guard let httpResponse = response as? HTTPURLResponse, httpResponse.statusCode == 200,
+            (httpResponse.value(forHTTPHeaderField: "Content-Type") ?? "").contains("json")
+        else {
             throw GoogleTranslateError.invalidResponse
         }
 
         let decoded = try JSONDecoder().decode(Response.self, from: data)
-        let translated = (decoded.sentences ?? []).compactMap(\.trans).joined()
-        guard !translated.isEmpty else { throw GoogleTranslateError.invalidResponse }
-        return Result(text: translated, detectedSourceLanguageCode: decoded.src)
+        guard let translated = decoded.translation, !translated.isEmpty else {
+            throw GoogleTranslateError.invalidResponse
+        }
+        return Result(text: translated, detectedSourceLanguageCode: decoded.sourceLanguage)
     }
 
     private static var deviceLanguageCode: String {

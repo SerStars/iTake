@@ -11,6 +11,7 @@ struct AnnotationEditorView: View {
     @State private var selectedTool: AnnotationTool = .arrow
     @State private var selectedColor: Color = .red
     @State private var lineWidth: CGFloat = 4
+    @State private var isFilled = false
     @State private var zoomLevel: CGFloat = 1
     @State private var selectedAnnotationID: UUID?
     @State private var editingAnnotationID: UUID?
@@ -25,6 +26,7 @@ struct AnnotationEditorView: View {
                 selectedTool: $selectedTool,
                 selectedColor: $selectedColor,
                 lineWidth: $lineWidth,
+                isFilled: $isFilled,
                 zoomLevel: $zoomLevel,
                 canUndo: !undoStack.isEmpty,
                 canRedo: !redoStack.isEmpty,
@@ -42,6 +44,7 @@ struct AnnotationEditorView: View {
                 selectedTool: selectedTool,
                 selectedColor: selectedColor,
                 lineWidth: lineWidth,
+                isFilled: isFilled,
                 zoomLevel: $zoomLevel,
                 selectedAnnotationID: $selectedAnnotationID,
                 editingAnnotation: editingAnnotation,
@@ -76,7 +79,9 @@ struct AnnotationEditorView: View {
                     let original = annotations[index]
                     let replacements = newShapes.map { shape in
                         Annotation(
-                            shape: shape, color: original.color, lineWidth: original.lineWidth)
+                            shape: shape, color: original.color, lineWidth: original.lineWidth,
+                            isFilled: original.isFilled
+                        )
                     }
                     annotations.replaceSubrange(index...index, with: replacements)
                 },
@@ -101,15 +106,19 @@ struct AnnotationEditorView: View {
         .onChange(of: selectedColor) { _, _ in
             applyStyleToSelection()
         }
+        .onChange(of: isFilled) { _, _ in
+            applyStyleToSelection()
+        }
     }
 
-    /// Reflects the just-selected annotation's own size/color in the toolbar
+    /// Reflects the just-selected annotation's own size/color/fill in the toolbar
     private func syncToolbarFromSelection() {
         guard let selectedAnnotationID,
             let annotation = annotations.first(where: { $0.id == selectedAnnotationID })
         else { return }
         selectedColor = annotation.color
         lineWidth = annotation.lineWidth
+        isFilled = annotation.isFilled
     }
 
     private func applyStyleToSelection() {
@@ -118,6 +127,7 @@ struct AnnotationEditorView: View {
         else { return }
         annotations[index].color = selectedColor
         annotations[index].lineWidth = lineWidth
+        annotations[index].isFilled = isFilled
     }
 
     private func pushUndoSnapshot() {

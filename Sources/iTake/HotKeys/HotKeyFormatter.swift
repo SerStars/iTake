@@ -4,20 +4,36 @@ import SwiftUI
 enum HotKeyFormatter {
     static func string(for binding: HotKeyBinding) -> String {
         var result = ""
-        if binding.modifiers & UInt32(controlKey) != 0 { result += "⌃" }
-        if binding.modifiers & UInt32(optionKey) != 0 { result += "⌥" }
-        if binding.modifiers & UInt32(shiftKey) != 0 { result += "⇧" }
-        if binding.modifiers & UInt32(cmdKey) != 0 { result += "⌘" }
+        if binding.modifiers & UInt32(controlKey) != 0 {
+            result += "⌃"
+        }
+        if binding.modifiers & UInt32(optionKey) != 0 {
+            result += "⌥"
+        }
+        if binding.modifiers & UInt32(shiftKey) != 0 {
+            result += "⇧"
+        }
+        if binding.modifiers & UInt32(cmdKey) != 0 {
+            result += "⌘"
+        }
         result += keyLabel(for: binding.keyCode)
         return result
     }
 
     static func eventModifiers(for binding: HotKeyBinding) -> SwiftUI.EventModifiers {
         var result: SwiftUI.EventModifiers = []
-        if binding.modifiers & UInt32(controlKey) != 0 { result.insert(.control) }
-        if binding.modifiers & UInt32(optionKey) != 0 { result.insert(.option) }
-        if binding.modifiers & UInt32(shiftKey) != 0 { result.insert(.shift) }
-        if binding.modifiers & UInt32(cmdKey) != 0 { result.insert(.command) }
+        if binding.modifiers & UInt32(controlKey) != 0 {
+            result.insert(.control)
+        }
+        if binding.modifiers & UInt32(optionKey) != 0 {
+            result.insert(.option)
+        }
+        if binding.modifiers & UInt32(shiftKey) != 0 {
+            result.insert(.shift)
+        }
+        if binding.modifiers & UInt32(cmdKey) != 0 {
+            result.insert(.command)
+        }
         return result
     }
 

@@ -9,7 +9,7 @@ struct OCRTranslationView: View {
 
     @State private var displaySourceText: String
     @State private var sourceLanguageCode = "auto"
-    @State private var targetLanguageCode = Locale.current.language.languageCode?.identifier ?? "en"
+    @State private var targetLanguageCode = OCRTranslationSettings.defaultTargetLanguageCode
     @State private var translatedText: String?
     @State private var detectedSourceLanguageCode: String?
     @State private var errorMessage: String?
@@ -21,13 +21,12 @@ struct OCRTranslationView: View {
 
     private static let detectLanguageOption: (code: String, name: String)? =
         SupportedLanguages.all.first { $0.code == "auto" }
-    private static let sourceLanguageOptions: [(code: String, name: String)] =
-        SupportedLanguages.all.filter { $0.code != "auto" }
-    private static let targetLanguageOptions: [(code: String, name: String)] =
-        SupportedLanguages.all.filter { $0.code != "auto" }
+    private static let sourceLanguageOptions = SupportedLanguages.translatable
+    private static let targetLanguageOptions = SupportedLanguages.translatable
 
     private static let languageNamesByCode: [String: String] = Dictionary(
-        uniqueKeysWithValues: SupportedLanguages.all.map { ($0.code, $0.name) })
+        uniqueKeysWithValues: SupportedLanguages.all.map { ($0.code, $0.name) }
+    )
 
     private var detectedSourceLanguageName: String? {
         detectedSourceLanguageCode.flatMap { Self.languageNamesByCode[$0] }
@@ -105,7 +104,9 @@ struct OCRTranslationView: View {
                     copyToPasteboard(displaySourceText)
                 }
                 Button("Copy Translation") {
-                    if let translatedText { copyToPasteboard(translatedText) }
+                    if let translatedText {
+                        copyToPasteboard(translatedText)
+                    }
                 }
                 .disabled(translatedText == nil)
 
@@ -127,7 +128,8 @@ struct OCRTranslationView: View {
         errorMessage = nil
         do {
             let result = try await GoogleTranslateService.translate(
-                displaySourceText, from: sourceLanguageCode, to: targetLanguageCode)
+                displaySourceText, from: sourceLanguageCode, to: targetLanguageCode
+            )
             translatedText = result.text
             if sourceLanguageCode == "auto" {
                 detectedSourceLanguageCode = result.detectedSourceLanguageCode

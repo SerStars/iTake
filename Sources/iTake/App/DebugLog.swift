@@ -8,7 +8,8 @@ enum DebugLog {
     #if DEBUG
         static let fileURL: URL = {
             let dir = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(
-                "Library/Logs/iTake", isDirectory: true)
+                "Library/Logs/iTake", isDirectory: true
+            )
             try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
             return dir.appendingPathComponent("debug.log")
         }()

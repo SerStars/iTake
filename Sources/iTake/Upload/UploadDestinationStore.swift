@@ -50,7 +50,7 @@ final class UploadDestinationStore: ObservableObject {
 
     private func load() {
         if let data = UserDefaults.standard.data(forKey: destinationsKey),
-            let decoded = try? JSONDecoder().decode([UploadDestination].self, from: data)
+           let decoded = try? JSONDecoder().decode([UploadDestination].self, from: data)
         {
             destinations = decoded
         }

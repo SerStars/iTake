@@ -1,7 +1,7 @@
 import AppKit
 import ScreenCaptureKit
 
-struct RecordingSource: Identifiable {
+struct RecordingSource: Identifiable, @unchecked Sendable {
     enum Kind {
         case display(SCDisplay)
         case window(SCWindow)

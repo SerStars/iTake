@@ -7,7 +7,9 @@ final class HotKeyRecorderField: NSTextField {
 
     var displayString: String = "" {
         didSet {
-            if !isRecording { stringValue = displayString }
+            if !isRecording {
+                stringValue = displayString
+            }
         }
     }
 
@@ -28,13 +30,15 @@ final class HotKeyRecorderField: NSTextField {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
     }
 
-    override var acceptsFirstResponder: Bool { true }
+    override var acceptsFirstResponder: Bool {
+        true
+    }
 
-    override func mouseDown(with event: NSEvent) {
+    override func mouseDown(with _: NSEvent) {
         window?.makeFirstResponder(self)
         isRecording = true
         GlobalHotKeyManager.shared.suspendAll()
@@ -69,10 +73,18 @@ final class HotKeyRecorderField: NSTextField {
 
     private static func carbonModifiers(from flags: NSEvent.ModifierFlags) -> UInt32 {
         var result: UInt32 = 0
-        if flags.contains(.command) { result |= UInt32(cmdKey) }
-        if flags.contains(.shift) { result |= UInt32(shiftKey) }
-        if flags.contains(.option) { result |= UInt32(optionKey) }
-        if flags.contains(.control) { result |= UInt32(controlKey) }
+        if flags.contains(.command) {
+            result |= UInt32(cmdKey)
+        }
+        if flags.contains(.shift) {
+            result |= UInt32(shiftKey)
+        }
+        if flags.contains(.option) {
+            result |= UInt32(optionKey)
+        }
+        if flags.contains(.control) {
+            result |= UInt32(controlKey)
+        }
         return result
     }
 }
@@ -81,14 +93,14 @@ struct HotKeyRecorderView: NSViewRepresentable {
     let displayString: String
     let onCapture: (UInt32, UInt32) -> Void
 
-    func makeNSView(context: Context) -> HotKeyRecorderField {
+    func makeNSView(context _: Context) -> HotKeyRecorderField {
         let field = HotKeyRecorderField(frame: .zero)
         field.displayString = displayString
         field.onCapture = onCapture
         return field
     }
 
-    func updateNSView(_ nsView: HotKeyRecorderField, context: Context) {
+    func updateNSView(_ nsView: HotKeyRecorderField, context _: Context) {
         nsView.displayString = displayString
         nsView.onCapture = onCapture
     }
